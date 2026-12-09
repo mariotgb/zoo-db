@@ -1,0 +1,84 @@
+# Учебный стенд «База данных зоопарка»
+# Запуск:   docker compose up -d --build
+# Сайт:        http://localhost:8080
+# phpMyAdmin:  http://localhost:8081   (root / root_pass)
+
+services:
+
+  # ---------- СУБД MySQL ----------
+  db:
+    image: mysql:8.4
+    container_name: zoo_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: zoo
+      TZ: Europe/Moscow
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"            # для подключения из DBeaver / Workbench
+    volumes:
+      - db_data:/var/lib/mysql               # данные переживают перезапуск контейнера
+      - ./db:/docker-entrypoint-initdb.d:ro  # скрипты 01, 02, 03 выполняются при первом запуске
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ---------- Сайт на PHP + Apache ----------
+  web:
+    build: ./app
+    container_name: zoo_web
+    restart: always
+    environment:
+      TZ: Europe/Moscow
+    ports:
+      - "8080:80"
+    volumes:
+      - ./app/src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------- phpMyAdmin: просмотр базы через браузер ----------
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: zoo_pma
+    restart: always
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------- Резервное копирование ----------
+  # Раз в сутки делает дамп базы в папку ./backups и удаляет копии старше 7 дней
+  backup:
+    image: mysql:8.4
+    container_name: zoo_backup
+    restart: always
+    environment:
+      TZ: Europe/Moscow
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          FILE=/backups/zoo_$$(date +%Y-%m-%d_%H-%M).sql
+          mysqldump -h db -uroot -proot_pass --single-transaction --routines --triggers --databases zoo > $$FILE
+          echo "Резервная копия: $$FILE"
+          find /backups -name 'zoo_*.sql' -mtime +7 -delete
+          sleep 86400
+        done
+
+volumes:
+  db_data:

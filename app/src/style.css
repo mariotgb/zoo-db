@@ -1,0 +1,971 @@
+/* =====================================================================
+   Оформление сайта в стиле Apple: светлый фон, белые карточки,
+   крупные заголовки, кнопки-«таблетки», синий акцент, много воздуха.
+   ===================================================================== */
+
+:root {
+    --bg: #f5f5f7;          /* фон страницы */
+    --card: #ffffff;        /* фон карточек */
+    --text: #1d1d1f;        /* основной текст */
+    --muted: #6e6e73;       /* второстепенный текст */
+    --line: #e5e5ea;        /* тонкие линии */
+    --blue: #0071e3;        /* акцентный цвет */
+    --radius: 20px;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .04);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -.01em;
+}
+
+a {
+    color: var(--blue);
+}
+
+h1, h2, h3, h4, h5 {
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+h2 {
+    font-size: 2rem;
+}
+
+
+/* ===== Анимации смайликов ===== */
+
+/* плавно «парит» вверх-вниз */
+@keyframes float {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -8px; }
+}
+
+/* покачивается */
+@keyframes wiggle {
+    0%, 100% { rotate: 0deg; }
+    25%      { rotate: -12deg; }
+    75%      { rotate: 12deg; }
+}
+
+/* подпрыгивает */
+@keyframes hop {
+    0%, 100% { translate: 0 0; }
+    40%      { translate: 0 -14px; }
+    70%      { translate: 0 2px; }
+}
+
+/* карточка появляется снизу */
+@keyframes appear {
+    from { opacity: 0; translate: 0 16px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+.float {
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+}
+
+/* у соседних смайликов разная задержка — получается «волна» */
+.float:nth-child(2) { animation-delay: .3s; }
+.float:nth-child(3) { animation-delay: .6s; }
+.float:nth-child(4) { animation-delay: .9s; }
+.float:nth-child(5) { animation-delay: 1.2s; }
+.float:nth-child(6) { animation-delay: 1.5s; }
+
+.appear {
+    animation: appear .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* Если в системе включено «Уменьшить движение» — анимации выключаем */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* ===== Каркас: меню слева, страница справа ===== */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+    /* светлая полоса под меню на всю высоту длинной страницы */
+    background: linear-gradient(90deg, #fbfbfd 249px, var(--line) 249px, var(--line) 250px, transparent 250px);
+}
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #fbfbfd;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 22px 14px 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+    padding: 0 8px 18px;
+    line-height: 1.2;
+}
+
+.brand:hover {
+    color: var(--text);
+}
+
+.brand b {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.brand small {
+    color: var(--muted);
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.brand:hover .brand-logo {
+    animation: wiggle .5s ease-in-out;
+}
+
+.menu {
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.menu-title {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 16px 10px 6px;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    margin-bottom: 2px;
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background .15s;
+}
+
+.menu-link i {
+    color: var(--blue);
+    font-size: 1.05rem;
+}
+
+.menu-link:hover {
+    background: rgba(0, 0, 0, .04);
+    color: var(--text);
+}
+
+.menu-link.active {
+    background: rgba(0, 113, 227, .1);
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 6px 0;
+    border-top: 1px solid var(--line);
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5ac8fa, #0071e3 55%, #af52de);
+    color: #fff;
+    font-weight: 600;
+    font-size: .85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.user-name {
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+}
+
+.logout {
+    color: var(--muted);
+    font-size: 1.2rem;
+}
+
+.logout:hover {
+    color: #ff3b30;
+}
+
+.content {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 40px 48px;
+}
+
+
+/* ===== Карточки ===== */
+
+.card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.card-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0 !important;
+    padding: 18px 22px;
+    font-weight: 600;
+}
+
+.card-header i,
+.card h5 i {
+    color: var(--blue);
+}
+
+.card-body {
+    padding: 22px;
+}
+
+/* Приветствие на главной */
+.hello {
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.hello h2 {
+    margin: 0 0 6px;
+    font-size: 2.2rem;
+}
+
+.hello p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.hello-emoji {
+    position: absolute;
+    right: 40px;
+    top: 26px;
+    font-size: 4rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Карточки с цифрами на главной */
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    color: var(--text);
+    height: 100%;
+    transition: translate .25s, box-shadow .25s;
+    animation: appear .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* карточки появляются по очереди */
+.col-md:nth-child(2) .stat { animation-delay: .06s; }
+.col-md:nth-child(3) .stat { animation-delay: .12s; }
+.col-md:nth-child(4) .stat { animation-delay: .18s; }
+.col-md:nth-child(5) .stat { animation-delay: .24s; }
+
+.stat:hover {
+    translate: 0 -3px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .08);
+    color: var(--text);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+}
+
+.stat:hover .stat-icon i {
+    display: inline-block;
+    animation: wiggle .5s ease-in-out;
+}
+
+.stat-number {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.03em;
+}
+
+.stat-text {
+    color: var(--muted);
+    font-size: .88rem;
+    white-space: nowrap;
+}
+
+/* Цвета Apple для иконок и плашек */
+.bg-soft-green  { background: rgba(52, 199, 89, .14);  color: #248a3d; }
+.bg-soft-blue   { background: rgba(0, 122, 255, .12);  color: #0066cc; }
+.bg-soft-orange { background: rgba(255, 149, 0, .15);  color: #c93400; }
+.bg-soft-yellow { background: rgba(255, 204, 0, .2);   color: #a05a00; }
+.bg-soft-red    { background: rgba(255, 59, 48, .12);  color: #d70015; }
+.bg-soft-purple { background: rgba(175, 82, 222, .13); color: #8944ab; }
+
+
+/* ===== Таблицы ===== */
+
+.table {
+    background: var(--card);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    --bs-table-striped-bg: transparent;
+    --bs-table-hover-bg: #f5f5f7;
+}
+
+.table th {
+    background: var(--card);
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.table th a {
+    color: inherit;
+}
+
+.table td {
+    padding: 12px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f2;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table td a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Подсветка строк — мягкими цветами */
+.table-danger    { --bs-table-bg: #fff2f1; --bs-table-striped-bg: #fff2f1; --bs-table-hover-bg: #ffe8e6; }
+.table-warning   { --bs-table-bg: #fff8e6; --bs-table-striped-bg: #fff8e6; --bs-table-hover-bg: #fff1d1; }
+.table-light     { --bs-table-bg: #f5f5f7; }
+.table-secondary { --bs-table-bg: #f5f5f7; }
+
+/* Таблица внутри карточки — без своей тени */
+.card .table {
+    box-shadow: none;
+    border-radius: 0;
+}
+
+/* В отчётах таблицы с рамками — обычные, как на бумаге */
+.table-bordered {
+    border-collapse: collapse;
+}
+
+.table-bordered > :not(caption) > * > * {
+    border-color: var(--line);
+}
+
+.found {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+/* Значок класса у клички в списке животных */
+.emoji {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+}
+
+tr:hover .emoji {
+    animation: wiggle .5s ease-in-out;
+}
+
+
+/* ===== Плашки (бейджи) ===== */
+
+.badge-soft {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 980px;
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-soft.green  { background: rgba(52, 199, 89, .14);  color: #248a3d; }
+.badge-soft.blue   { background: rgba(0, 122, 255, .12);  color: #0066cc; }
+.badge-soft.orange { background: rgba(255, 149, 0, .15);  color: #c93400; }
+.badge-soft.yellow { background: rgba(255, 204, 0, .2);   color: #a05a00; }
+.badge-soft.red    { background: rgba(255, 59, 48, .12);  color: #d70015; }
+.badge-soft.purple { background: rgba(175, 82, 222, .13); color: #8944ab; }
+.badge-soft.gray   { background: rgba(142, 142, 147, .15); color: #6e6e73; }
+
+.sidebar .badge-soft {
+    font-size: .7rem;
+    padding: 1px 8px;
+}
+
+
+/* ===== Кнопки ===== */
+
+.btn {
+    border-radius: 980px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border: none;
+    transition: background .15s, transform .1s;
+}
+
+.btn:active {
+    transform: scale(.97);
+}
+
+.btn-sm {
+    padding: 4px 12px;
+    font-size: .85rem;
+}
+
+/* главная кнопка — синяя */
+.btn-success,
+.btn-primary {
+    background: var(--blue);
+    color: #fff;
+}
+
+.btn-success:hover,
+.btn-primary:hover,
+.btn-success:focus,
+.btn-primary:focus {
+    background: #0077ed;
+    color: #fff;
+}
+
+/* второстепенные кнопки — светлые «таблетки» */
+.btn-outline-primary,
+.btn-outline-success,
+.btn-info {
+    background: rgba(0, 113, 227, .1);
+    color: var(--blue);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover,
+.btn-info:hover {
+    background: rgba(0, 113, 227, .18);
+    color: var(--blue);
+}
+
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-light {
+    background: #e8e8ed;
+    color: var(--text);
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-dark:hover,
+.btn-light:hover {
+    background: #dcdce1;
+    color: var(--text);
+}
+
+.btn-warning {
+    background: rgba(255, 149, 0, .15);
+    color: #c93400;
+}
+
+.btn-warning:hover {
+    background: rgba(255, 149, 0, .25);
+    color: #c93400;
+}
+
+.btn-outline-danger {
+    background: rgba(255, 59, 48, .1);
+    color: #d70015;
+}
+
+.btn-outline-danger:hover {
+    background: #ff3b30;
+    color: #fff;
+}
+
+
+/* ===== Формы ===== */
+
+.form-control,
+.form-select {
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background-color: #f5f5f7;
+    padding: 9px 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, .15);
+}
+
+.form-label {
+    font-weight: 500;
+    font-size: .9rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--blue);
+    border-color: var(--blue);
+}
+
+/* Панель фильтров над таблицей */
+.filters {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 8px;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Кнопки «Найти» и «Сброс» в одну строку */
+.filters > div:last-child {
+    display: flex;
+    gap: 6px;
+}
+
+.filters .btn {
+    padding: 8px 14px;
+}
+
+/* Вкладки отчётов — как переключатель в iOS */
+.nav-tabs {
+    display: inline-flex;
+    background: #e8e8ed;
+    padding: 3px;
+    border-radius: 11px;
+    border: none;
+    gap: 2px;
+}
+
+.nav-tabs .nav-link {
+    border: none !important;
+    border-radius: 9px;
+    color: var(--text);
+    font-weight: 500;
+    padding: 6px 16px;
+}
+
+.nav-tabs .nav-link.active {
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+
+.alert {
+    border: none;
+    border-radius: 14px;
+    font-weight: 500;
+}
+
+.alert-danger  { background: #fff2f1; color: #d70015; }
+.alert-success { background: #effaf1; color: #248a3d; }
+.alert-warning { background: #fff8e6; color: #a05a00; }
+
+
+/* ===== Страница входа ===== */
+
+.guest main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-page {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.login-emoji {
+    font-size: 2.6rem;
+    margin-bottom: 14px;
+}
+
+.login-page h1 {
+    font-size: 3rem;
+    margin-bottom: 4px;
+}
+
+.login-sub {
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-bottom: 28px;
+}
+
+.login-box {
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 28px;
+    text-align: left;
+}
+
+.more-link {
+    display: inline-block;
+    margin-top: 22px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.more-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ===== Страницы для посетителей ===== */
+
+/* полупрозрачная шапка с размытием, как на apple.com */
+.public-top {
+    background: rgba(255, 255, 255, .72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+    padding: 10px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.public-brand {
+    padding: 0;
+}
+
+.public-hero {
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    padding: 52px 40px;
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.hero-emoji {
+    font-size: 3.2rem;
+    margin-bottom: 10px;
+}
+
+.public-hero h1 {
+    font-size: 3.4rem;
+    letter-spacing: -.035em;
+    line-height: 1.08;
+    margin-bottom: 14px;
+}
+
+.public-hero p {
+    color: var(--muted);
+    font-size: 1.2rem;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.public-hero p b {
+    color: var(--text);
+}
+
+/* разноцветный текст заголовка */
+.gradient-text {
+    background: linear-gradient(90deg, #34c759, #0071e3 50%, #af52de);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Кнопки-фильтры по классу */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 980px;
+    background: var(--card);
+    border: 1px solid #d2d2d7;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: border-color .15s;
+}
+
+.chip span {
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.chip:hover {
+    border-color: var(--text);
+    color: var(--text);
+}
+
+.chip.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+}
+
+.chip.active span {
+    color: rgba(255, 255, 255, .6);
+}
+
+/* Карточка животного в списке */
+.animal-card {
+    display: block;
+    background: var(--card);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    color: var(--text);
+    text-decoration: none;
+    height: 100%;
+    transition: translate .3s, box-shadow .3s;
+}
+
+.animal-card:hover {
+    translate: 0 -4px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .1);
+    color: var(--text);
+}
+
+.animal-pic {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4.4rem;
+}
+
+/* смайлик пружинисто увеличивается и подпрыгивает при наведении */
+.animal-pic span {
+    display: inline-block;
+    transition: scale .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.animal-card:hover .animal-pic span {
+    scale: 1.18;
+    animation: hop .6s ease-in-out;
+}
+
+/* Фон картинки зависит от типа вольера */
+.открытый { background: linear-gradient(160deg, #f0fbea, #dcf4d0); }
+.закрытый { background: linear-gradient(160deg, #fff6ea, #ffe7c7); }
+.аквариум { background: linear-gradient(160deg, #eef6ff, #d3e8ff); }
+
+.animal-body {
+    padding: 16px 18px 18px;
+}
+
+.animal-body h5 {
+    margin: 0;
+}
+
+.sex {
+    font-size: 1.1rem;
+    color: var(--muted);
+}
+
+/* Страница одного животного */
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.animal-page {
+    display: flex;
+    gap: 36px;
+    align-items: center;
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.animal-page h1 {
+    font-size: 3rem;
+    letter-spacing: -.035em;
+    margin: 0;
+}
+
+.animal-big {
+    width: 240px;
+    height: 240px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.facts div {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.facts span {
+    display: block;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.public-bottom {
+    color: var(--muted);
+    text-align: center;
+    padding: 36px 0;
+    font-size: .85rem;
+}
+
+
+/* ===== Маленький экран ===== */
+
+@media (max-width: 900px) {
+    .layout {
+        flex-direction: column;
+        background: none;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+    }
+    .content {
+        padding: 20px;
+    }
+    .hello-emoji {
+        display: none;
+    }
+    .public-hero h1 {
+        font-size: 2.4rem;
+    }
+    .animal-page {
+        flex-direction: column;
+    }
+    .facts {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ===== Печать отчёта: прячем меню и кнопки ===== */
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body,
+    .layout {
+        background: white;
+    }
+    .content {
+        padding: 0;
+    }
+    .table,
+    .card {
+        box-shadow: none;
+    }
+}
+
+/* Машущая рука в приветствии */
+.wave {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    animation: wiggle 2s ease-in-out infinite;
+}
+
+/* Немного воздуха между «парящими» смайликами */
+.login-emoji .float,
+.hero-emoji .float {
+    margin: 0 5px;
+}
+
+/* На сером фоне страницы поле поиска делаем белым */
+.public .form-control {
+    background-color: #fff;
+    border-color: #d2d2d7;
+}
